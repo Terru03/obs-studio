@@ -132,20 +132,23 @@ void MediaControls::AbsoluteSliderClicked()
 
 void MediaControls::AbsoluteSliderReleased()
 {
+	if (!seekTimer.isActive()) {
+		return;
+	}
+	seekTimer.stop();
+
 	OBSSource source = OBSGetStrongRef(weakSource);
 	if (!source) {
+		seek = lastSeek = -1;
 		return;
 	}
 
-	if (seekTimer.isActive()) {
-		seekTimer.stop();
-		if (lastSeek != seek) {
-			obs_source_media_set_time(source, GetSliderTime(seek));
-		}
-
-		UpdateLabels(seek);
-		seek = lastSeek = -1;
+	if (lastSeek != seek) {
+		obs_source_media_set_time(source, GetSliderTime(seek));
 	}
+
+	UpdateLabels(seek);
+	seek = lastSeek = -1;
 
 	if (!prevPaused) {
 		PlayMedia();
@@ -306,6 +309,16 @@ OBSSource MediaControls::GetSource()
 void MediaControls::SetSource(OBSSource source)
 {
 	sigs.clear();
+
+	if (source.Get() != GetSource().Get()) {
+		if (seekTimer.isActive()) {
+			seekTimer.stop();
+			if (!prevPaused) {
+				PlayMedia();
+			}
+		}
+		seek = lastSeek = -1;
+	}
 
 	if (source) {
 		weakSource = OBSGetWeakRef(source);
