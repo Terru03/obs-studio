@@ -27,6 +27,8 @@ private:
 	void RefreshControls();
 	void SetScene(OBSScene scene);
 	int64_t GetSliderTime(int val);
+	void UpdateSeekLabels(int val);
+	void UpdateLabels(int64_t time, int64_t duration);
 
 	static void OBSMediaStopped(void *data, calldata_t *calldata);
 	static void OBSMediaPlay(void *data, calldata_t *calldata);
@@ -63,7 +65,6 @@ private slots:
 	void MoveSliderBackwards(int seconds = 5);
 
 	void UpdateSlideCounter();
-	void UpdateLabels(int val);
 
 public slots:
 	void PlayMedia();
