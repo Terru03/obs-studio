@@ -162,7 +162,7 @@ int_fast32_t v4l2_destroy_mmap(struct v4l2_buffer_data *buf)
 
 int_fast32_t v4l2_set_input(int_fast32_t dev, int *input)
 {
-	if (!dev || !input)
+	if (dev < 0 || !input)
 		return -1;
 
 	return (*input == -1) ? v4l2_ioctl(dev, VIDIOC_G_INPUT, input) : v4l2_ioctl(dev, VIDIOC_S_INPUT, input);
@@ -170,7 +170,7 @@ int_fast32_t v4l2_set_input(int_fast32_t dev, int *input)
 
 int_fast32_t v4l2_get_input_caps(int_fast32_t dev, int input, uint32_t *caps)
 {
-	if (!dev || !caps)
+	if (dev < 0 || !caps)
 		return -1;
 
 	if (input == -1) {
@@ -195,7 +195,7 @@ int_fast32_t v4l2_set_format(int_fast32_t dev, int64_t *resolution, int *pixelfo
 	int width, height;
 	struct v4l2_format fmt;
 
-	if (!dev || !resolution || !pixelformat || !bytesperline)
+	if (dev < 0 || !resolution || !pixelformat || !bytesperline)
 		return -1;
 
 	/* We need to set the type in order to query the settings */
@@ -231,7 +231,7 @@ int_fast32_t v4l2_set_framerate(int_fast32_t dev, int64_t *framerate)
 	int num, denom;
 	struct v4l2_streamparm par;
 
-	if (!dev || !framerate)
+	if (dev < 0 || !framerate)
 		return -1;
 
 	/* We need to set the type in order to query the stream settings */
@@ -257,7 +257,7 @@ int_fast32_t v4l2_set_framerate(int_fast32_t dev, int64_t *framerate)
 
 int_fast32_t v4l2_set_standard(int_fast32_t dev, int *standard)
 {
-	if (!dev || !standard)
+	if (dev < 0 || !standard)
 		return -1;
 
 	if (*standard == -1) {
@@ -279,7 +279,7 @@ int_fast32_t v4l2_enum_dv_timing(int_fast32_t dev, struct v4l2_dv_timings *dvt, 
 	UNUSED_PARAMETER(index);
 	return -1;
 #else
-	if (!dev || !dvt)
+	if (dev < 0 || !dvt)
 		return -1;
 
 	struct v4l2_enum_dv_timings iter;
@@ -297,7 +297,7 @@ int_fast32_t v4l2_enum_dv_timing(int_fast32_t dev, struct v4l2_dv_timings *dvt, 
 
 int_fast32_t v4l2_set_dv_timing(int_fast32_t dev, int *timing)
 {
-	if (!dev || !timing)
+	if (dev < 0 || !timing)
 		return -1;
 
 	if (*timing == -1)

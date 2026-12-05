@@ -137,7 +137,7 @@ int_fast32_t v4l2_update_controls(int_fast32_t dev, obs_properties_t *props, obs
 {
 	struct v4l2_queryctrl qctrl;
 
-	if (!dev || !props)
+	if (dev < 0 || !props)
 		return -1;
 
 	memset(&qctrl, 0, sizeof(qctrl));
