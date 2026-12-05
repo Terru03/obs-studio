@@ -202,6 +202,15 @@ void OBSRemux::beginRemux()
 		return;
 	}
 
+	const QStringList duplicateOutputs = queueModel->duplicateOutputPaths();
+	if (!duplicateOutputs.isEmpty()) {
+		QMessageBox warning(QMessageBox::Warning, QTStr("Remux.DuplicateTargetTitle"),
+				    QTStr("Remux.DuplicateTarget"), QMessageBox::Ok, this);
+		warning.setDetailedText(duplicateOutputs.join('\n'));
+		warning.exec();
+		return;
+	}
+
 	bool proceedWithRemux = true;
 	QFileInfoList overwriteFiles = queueModel->checkForOverwrites();
 

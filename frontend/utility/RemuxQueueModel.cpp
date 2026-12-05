@@ -20,6 +20,7 @@
 #include <OBSApp.hpp>
 
 #include <QDir>
+#include <QHash>
 #include <QStyle>
 
 #include "moc_RemuxQueueModel.cpp"
@@ -82,6 +83,9 @@ QVariant RemuxQueueModel::headerData(int section, Qt::Orientation orientation, i
 Qt::ItemFlags RemuxQueueModel::flags(const QModelIndex &index) const
 {
 	Qt::ItemFlags flags = QAbstractTableModel::flags(index);
+	if (isProcessing) {
+		return flags;
+	}
 
 	if (index.column() == RemuxEntryColumn::InputPath) {
 		flags |= Qt::ItemIsEditable;
@@ -94,6 +98,10 @@ Qt::ItemFlags RemuxQueueModel::flags(const QModelIndex &index) const
 
 bool RemuxQueueModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
+	if (isProcessing) {
+		return false;
+	}
+
 	bool success = false;
 
 	if (role == RemuxEntryRole::NewPathsToProcessRole) {
@@ -260,6 +268,35 @@ QFileInfoList RemuxQueueModel::checkForOverwrites() const
 	return list;
 }
 
+QStringList RemuxQueueModel::duplicateOutputPaths() const
+{
+	QHash<QString, int> counts;
+	QStringList duplicates;
+
+	for (const RemuxQueueEntry &entry : queue) {
+		if (entry.state != RemuxEntryState::Ready) {
+			continue;
+		}
+
+		QFileInfo fileInfo(entry.targetPath);
+		QString path = fileInfo.canonicalFilePath();
+		if (path.isEmpty()) {
+			const QString directory = fileInfo.absoluteDir().canonicalPath();
+			path = directory.isEmpty() ? fileInfo.absoluteFilePath() : QDir(directory).filePath(fileInfo.fileName());
+		}
+		path = QDir::cleanPath(path);
+		QString key = path;
+#ifdef _WIN32
+		key = key.toCaseFolded();
+#endif
+		if (++counts[key] == 2) {
+			duplicates.append(QDir::toNativeSeparators(path));
+		}
+	}
+
+	return duplicates;
+}
+
 bool RemuxQueueModel::checkForErrors() const
 {
 	bool hasErrors = false;
@@ -319,9 +356,8 @@ void RemuxQueueModel::beginProcessing()
 
 	// Signal that the insertion point no longer exists.
 	beginRemoveRows(QModelIndex(), queue.length(), queue.length());
-	endRemoveRows();
-
 	isProcessing = true;
+	endRemoveRows();
 
 	emit dataChanged(index(0, RemuxEntryColumn::State), index(queue.length(), RemuxEntryColumn::State));
 }
