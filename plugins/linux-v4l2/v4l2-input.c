@@ -528,14 +528,17 @@ static void v4l2_resolution_list(int dev, uint_fast32_t pixelformat, obs_propert
 	struct v4l2_frmsizeenum frmsize;
 	frmsize.pixel_format = pixelformat;
 	frmsize.index = 0;
-	struct dstr buffer;
-	dstr_init(&buffer);
 
 	obs_property_list_clear(prop);
 
 	obs_property_list_add_int(prop, obs_module_text("LeaveUnchanged"), -1);
 
-	v4l2_ioctl(dev, VIDIOC_ENUM_FRAMESIZES, &frmsize);
+	if (v4l2_ioctl(dev, VIDIOC_ENUM_FRAMESIZES, &frmsize) == -1) {
+		return;
+	}
+
+	struct dstr buffer;
+	dstr_init(&buffer);
 
 	switch (frmsize.type) {
 	case V4L2_FRMSIZE_TYPE_DISCRETE:
@@ -574,14 +577,17 @@ static void v4l2_framerate_list(int dev, uint_fast32_t pixelformat, uint_fast32_
 	frmival.width = width;
 	frmival.height = height;
 	frmival.index = 0;
-	struct dstr buffer;
-	dstr_init(&buffer);
 
 	obs_property_list_clear(prop);
 
 	obs_property_list_add_int(prop, obs_module_text("LeaveUnchanged"), -1);
 
-	v4l2_ioctl(dev, VIDIOC_ENUM_FRAMEINTERVALS, &frmival);
+	if (v4l2_ioctl(dev, VIDIOC_ENUM_FRAMEINTERVALS, &frmival) == -1) {
+		return;
+	}
+
+	struct dstr buffer;
+	dstr_init(&buffer);
 
 	switch (frmival.type) {
 	case V4L2_FRMIVAL_TYPE_DISCRETE:
