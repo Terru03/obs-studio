@@ -15,8 +15,8 @@ private:
 	OBSWeakSource weakSource = nullptr;
 	QTimer mediaTimer;
 	QTimer seekTimer;
-	int seek;
-	int lastSeek;
+	int seek = -1;
+	int lastSeek = -1;
 	bool prevPaused = false;
 	bool countDownTimer = false;
 	bool isSlideshow = false;
