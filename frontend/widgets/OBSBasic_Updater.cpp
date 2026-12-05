@@ -234,10 +234,13 @@ void OBSBasic::MacBranchesFetched(const QString &branch, bool manualUpdate)
 
 	if (!updater) {
 		updater = new OBSSparkle(QT_TO_UTF8(branch), ui->actionCheckForUpdates);
-		return;
+		if (!manualUpdate) {
+			return;
+		}
+	} else {
+		updater->setBranch(QT_TO_UTF8(branch));
 	}
 
-	updater->setBranch(QT_TO_UTF8(branch));
 	updater->checkForUpdates(manualUpdate);
 #else
 	UNUSED_PARAMETER(branch);
