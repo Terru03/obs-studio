@@ -280,7 +280,7 @@ void MediaControls::RefreshControls()
 	case OBS_MEDIA_STATE_ENDED:
 	case OBS_MEDIA_STATE_NONE:
 		SetRestartState();
-		break;
+		return;
 	case OBS_MEDIA_STATE_PLAYING:
 		SetPlayingState();
 		break;
