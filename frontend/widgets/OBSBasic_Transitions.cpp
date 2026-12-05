@@ -301,6 +301,19 @@ void OBSBasic::TransitionToScene(OBSSource source, bool force, bool quickTransit
 		return;
 	}
 
+	OBSSourceAutoRelease transition = obs_get_output_source(0);
+	if (!transition) {
+		return;
+	}
+
+	float t = obs_transition_get_time(transition);
+	bool stillTransitioning = t < 1.0f && t > 0.0f;
+
+	// Reject an overlapping transition before changing the Program scene.
+	if (usingPreviewProgram && stillTransitioning) {
+		return;
+	}
+
 	if (usingPreviewProgram) {
 		if (!tBarActive) {
 			lastProgramScene = programScene;
@@ -325,22 +338,6 @@ void OBSBasic::TransitionToScene(OBSSource source, bool force, bool quickTransit
 					    editPropertiesMode ? OBS_SCENE_DUP_PRIVATE_COPY
 							       : OBS_SCENE_DUP_PRIVATE_REFS);
 		source = obs_scene_get_source(scene);
-	}
-
-	OBSSourceAutoRelease transition = obs_get_output_source(0);
-	if (!transition) {
-		if (usingPreviewProgram && sceneDuplicationMode) {
-			obs_scene_release(scene);
-		}
-		return;
-	}
-
-	float t = obs_transition_get_time(transition);
-	bool stillTransitioning = t < 1.0f && t > 0.0f;
-
-	// If actively transitioning, block new transitions from starting
-	if (usingPreviewProgram && stillTransitioning) {
-		goto cleanup;
 	}
 
 	if (usingPreviewProgram) {
@@ -402,7 +399,6 @@ void OBSBasic::TransitionToScene(OBSSource source, bool force, bool quickTransit
 		}
 	}
 
-cleanup:
 	if (usingPreviewProgram && sceneDuplicationMode) {
 		obs_scene_release(scene);
 	}
